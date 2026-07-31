@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Prospecção — Gabriel Dos Santos Pereira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B3B2F;
+    --ink-2:#264F3E;
+    --paper:#F6F1E4;
+    --paper-2:#EFE8D6;
+    --brass:#B8925A;
+    --brass-dark:#8C6B3E;
+    --teal:#3E7C6A;
+    --red:#AD3B2F;
+    --line: rgba(27,59,47,0.16);
+    --line-strong: rgba(27,59,47,0.32);
+    --shadow: 0 1px 0 rgba(27,59,47,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px);
+    background-size: 100% 34px;
+    color: var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.45;
+    padding: 28px 16px 80px;
+  }
+  .wrap{max-width: 980px; margin: 0 auto;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color: var(--brass-dark);
+    margin: 0 0 6px;
+  }
+  h1{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size: clamp(26px, 4.5vw, 38px);
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .sub{
+    font-size:13.5px;
+    color: var(--ink-2);
+    margin: 0 0 26px;
+  }
+
+  section{
+    background: var(--paper-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 20px 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 10px;
+  }
+  .section-title{
+    font-family:'Source Serif 4', serif;
+    font-weight:600;
+    font-size: 19px;
+    margin:0;
+  }
+  .section-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-2);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+
+  /* Metas */
+  .metas-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 20px;
+  }
+  .meta-field label{
+    display:block;
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-bottom: 4px;
+    letter-spacing:.02em;
+  }
+  .meta-field .input-row{
+    display:flex; align-items:center; gap:6px;
+    border-bottom: 1.5px solid var(--line-strong);
+    padding-bottom: 4px;
+  }
+  .meta-field .prefix{ font-family:'IBM Plex Mono',monospace; color:var(--brass-dark); font-size:13px;}
+  .meta-field input{
+    border:none; background:transparent; outline:none;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 16px; color: var(--ink); width:100%;
+    padding: 2px 0;
+  }
+  .meta-field .input-row:focus-within{ border-bottom-color: var(--brass); }
+  .save-row{ margin-top:16px; display:flex; gap:10px; align-items:center;}
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 9px 16px;
+    border-radius: 2px;
+    cursor:pointer;
+    transition: opacity .15s ease;
+  }
+  .btn:hover{ opacity:.85; }
+  .btn.ghost{
+    background: transparent; color: var(--ink); border-color: var(--line-strong);
+  }
+  .btn.danger{ border-color: var(--red); color: var(--red); background:transparent; }
+  .save-msg{ font-size:12px; color: var(--teal); font-family:'IBM Plex Mono',monospace; opacity:0; transition:opacity .3s;}
+  .save-msg.show{ opacity:1; }
+
+  /* Cards */
+  .cards-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .card{
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 14px 14px 16px;
+  }
+  .card .label{
+    font-size: 11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color: var(--ink-2);
+    margin-bottom:8px;
+  }
+  .card .value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 24px;
+    font-weight:600;
+    margin-bottom: 2px;
+  }
+  .card .target{
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-bottom: 10px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .bar-track{
+    height:6px; background: var(--line); border-radius:3px; overflow:hidden;
+  }
+  .bar-fill{ height:100%; background: var(--teal); border-radius:3px; transition: width .4s ease;}
+  .bar-fill.warn{ background: var(--brass); }
+  .bar-fill.bad{ background: var(--red); }
+
+  /* Funnel */
+  .funnel{ display:flex; flex-direction:column; gap:0; }
+  .funnel-row{
+    display:grid;
+    grid-template-columns: 140px 1fr 70px 90px;
+    align-items:center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .funnel-row:last-child{ border-bottom:none; }
+  .funnel-label{ font-size:13px; color: var(--ink); }
+  .funnel-bar-track{ background: var(--line); border-radius:2px; height:20px; overflow:hidden;}
+  .funnel-bar-fill{ height:100%; background: linear-gradient(90deg, var(--ink-2), var(--teal)); border-radius:2px; transition: width .5s ease;}
+  .funnel-value{ font-family:'IBM Plex Mono',monospace; font-size:15px; text-align:right; font-weight:600;}
+  .funnel-pct{ font-family:'IBM Plex Mono',monospace; font-size:12px; color: var(--ink-2); text-align:right;}
+  .funnel-pct.bad{ color: var(--red); font-weight:600;}
+  .funnel-pct.good{ color: var(--teal); font-weight:600;}
+
+  /* Form */
+  .form-grid{
+    display:grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px 16px;
+  }
+  .field label{
+    display:block; font-size:11px; color:var(--ink-2); margin-bottom:4px;
+  }
+  .field input{
+    width:100%;
+    border:none; border-bottom: 1.5px solid var(--line-strong);
+    background:transparent; outline:none;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px; color:var(--ink);
+    padding: 5px 2px;
+  }
+  .field input:focus{ border-bottom-color: var(--brass); }
+  .form-actions{ margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .edit-flag{ font-size:12px; font-family:'IBM Plex Mono',monospace; color: var(--brass-dark);}
+
+  /* Table */
+  .table-scroll{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-family:'IBM Plex Mono',monospace; font-size:12.5px; min-width:760px;}
+  thead th{
+    text-align:right; font-weight:600; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em;
+    color: var(--ink-2); border-bottom:1.5px solid var(--line-strong); padding:6px 8px;
+  }
+  thead th:first-child, tbody td:first-child{ text-align:left; }
+  tbody td{ text-align:right; padding:7px 8px; border-bottom:1px solid var(--line);}
+  tbody tr:hover{ background: rgba(184,146,90,0.08); cursor:pointer; }
+  tbody td.actions{ text-align:center; }
+  tbody td.actions button{
+    border:none; background:transparent; cursor:pointer; color: var(--red); font-family:'IBM Plex Mono',monospace; font-size:11px;
+  }
+  .empty-state{
+    text-align:center; padding: 30px 10px; color: var(--ink-2); font-size:13px;
+  }
+
+  /* Trend chart */
+  .trend-chart{
+    display:flex; align-items:flex-end; gap:4px; height:110px; padding-top:10px;
+  }
+  .trend-bar-wrap{ flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end;}
+  .trend-bar{
+    width:100%; max-width:22px; background: var(--teal); border-radius:2px 2px 0 0; min-height:2px;
+  }
+  .trend-bar.bad{ background: var(--red); }
+  .trend-day{ font-size:9px; color:var(--ink-2); margin-top:5px; writing-mode: vertical-rl; transform:rotate(180deg); height:34px;}
+
+  /* R1 breakdown */
+  .r1-split{ display:flex; height:26px; border-radius:3px; overflow:hidden; border:1px solid var(--line-strong);}
+  .r1-seg-lig{ background: var(--ink-2); }
+  .r1-seg-rot{ background: var(--brass); }
+  .r1-legend{ display:flex; gap:18px; margin-top:10px; font-size:12px; }
+  .r1-legend span{ display:inline-flex; align-items:center; gap:6px;}
+  .dot{ width:9px; height:9px; border-radius:50%; display:inline-block;}
+
+  .loading{ text-align:center; padding:60px 0; color:var(--ink-2); font-family:'IBM Plex Mono',monospace; font-size:13px;}
+
+  @media (max-width: 760px){
+    .metas-grid{ grid-template-columns: repeat(2, 1fr); }
+    .cards-grid{ grid-template-columns: repeat(2, 1fr); }
+    .form-grid{ grid-template-columns: repeat(2, 1fr); }
+    .funnel-row{ grid-template-columns: 96px 1fr 50px 70px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <p class="eyebrow">Painel de Prospecção</p>
+  <h1>Gabriel Dos Santos Pereira</h1>
+  <p class="sub">EQI Investimentos — Brasília — Assessor de Investimentos</p>
+  <div class="loading" id="loading">carregando lançamentos…</div>
+</div>
+
+<script>
+const DEFAULT_METAS = {
+  captacao: 30000,
+  r1Realizado: 15,
+  ca: 10,
+  cp: 6,
+  taxaConexao: 8,
+  comparecimento: 60
+};
+
+let metas = { ...DEFAULT_METAS };
+let entradas = []; // {data, tentativas, conectadas, r1Ligacao, r1Roteamento, r1Realizado, r2, ca, cp, cp5k, captacao}
+let editingDate = null;
+
+const app = document.getElementById('app');
+
+// Armazenamento local do navegador (persiste entre sessões neste mesmo navegador/computador)
+async function safeGet(key){
+  try{
+    return localStorage.getItem('painel-prospeccao:' + key);
+  }catch(e){
+    return null;
+  }
+}
+async function safeSet(key, value){
+  try{
+    localStorage.setItem('painel-prospeccao:' + key, value);
+    return true;
+  }catch(e){
+    console.error('Erro ao salvar', key, e);
+    return false;
+  }
+}
+
+async function loadAll(){
+  const metasRaw = await safeGet('metas');
+  if (metasRaw){
+    try{ metas = { ...DEFAULT_METAS, ...JSON.parse(metasRaw) }; }catch(e){ metas = { ...DEFAULT_METAS }; }
+  }
+  const entradasRaw = await safeGet('entradas');
+  if (entradasRaw){
+    try{ entradas = JSON.parse(entradasRaw); }catch(e){ entradas = []; }
+  }
+  entradas.sort((a,b)=> a.data.localeCompare(b.data));
+  render();
+}
+
+function fmtMoney(v){
+  return 'R$ ' + Number(v||0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtPct(v){
+  if (!isFinite(v)) return '—';
+  return v.toFixed(1) + '%';
+}
+function sum(field){
+  return entradas.reduce((acc, e)=> acc + (Number(e[field])||0), 0);
+}
+
+function computeTotals(){
+  const tentativas = sum('tentativas');
+  const conectadas = sum('conectadas');
+  const r1Ligacao = sum('r1Ligacao');
+  const r1Roteamento = sum('r1Roteamento');
+  const r1Marcado = r1Ligacao + r1Roteamento;
+  const r1Realizado = sum('r1Realizado');
+  const r2 = sum('r2');
+  const ca = sum('ca');
+  const cp = sum('cp');
+  const cp5k = sum('cp5k');
+  const captacao = sum('captacao');
+
+  const taxaConexao = tentativas ? (conectadas/tentativas*100) : 0;
+  const comparecimento = r1Marcado ? (r1Realizado/r1Marcado*100) : 0;
+  const r1ParaCa = r1Realizado ? (ca/r1Realizado*100) : 0;
+  const caParaCp = ca ? (cp/ca*100) : 0;
+
+  return { tentativas, conectadas, r1Ligacao, r1Roteamento, r1Marcado, r1Realizado, r2, ca, cp, cp5k, captacao, taxaConexao, comparecimento, r1ParaCa, caParaCp };
+}
+
+function progressClass(pct){
+  if (pct >= 100) return '';
+  if (pct >= 60) return 'warn';
+  return 'bad';
+}
+
+function render(){
+  const t = computeTotals();
+
+  app.innerHTML = `
+    <p class="eyebrow">Painel de Prospecção</p>
+    <h1>Gabriel Dos Santos Pereira</h1>
+    <p class="sub">EQI Investimentos — Brasília — Assessor de Investimentos</p>
+
+    ${renderMetasSection()}
+    ${renderCardsSection(t)}
+    ${renderFunnelSection(t)}
+    ${renderR1Section(t)}
+    ${renderFormSection()}
+    ${renderTableSection()}
+    ${renderTrendSection()}
+  `;
+
+  bindMetasEvents();
+  bindFormEvents();
+  bindTableEvents();
+}
+
+function renderMetasSection(){
+  return `
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">Metas do mês</h2>
+      <span class="section-note">editável</span>
+    </div>
+    <div class="metas-grid">
+      <div class="meta-field">
+        <label>Meta de captação</label>
+        <div class="input-row"><span class="prefix">R$</span><input id="m-captacao" type="number" step="0.01" value="${metas.captacao}"></div>
+      </div>
+      <div class="meta-field">
+        <label>Meta de R1 realizado</label>
+        <div class="input-row"><input id="m-r1" type="number" value="${metas.r1Realizado}"></div>
+      </div>
+      <div class="meta-field">
+        <label>Meta de contas abertas (CA)</label>
+        <div class="input-row"><input id="m-ca" type="number" value="${metas.ca}"></div>
+      </div>
+      <div class="meta-field">
+        <label>Meta de contas com aporte (CP)</label>
+        <div class="input-row"><input id="m-cp" type="number" value="${metas.cp}"></div>
+      </div>
+      <div class="meta-field">
+        <label>Meta de taxa de conexão</label>
+        <div class="input-row"><input id="m-conexao" type="number" step="0.1" value="${metas.taxaConexao}"><span class="prefix">%</span></div>
+      </div>
+      <div class="meta-field">
+        <label>Meta de comparecimento (R1)</label>
+        <div class="input-row"><input id="m-comparecimento" type="number" step="0.1" value="${metas.comparecimento}"><span class="prefix">%</span></div>
+      </div>
+    </div>
+    <div class="save-row">
+      <button class="btn" id="btn-save-metas">Salvar metas</button>
+      <span class="save-msg" id="metas-msg">salvo</span>
+      <button class="btn ghost" id="btn-export" style="margin-left:auto;">Exportar backup</button>
+      <button class="btn ghost" id="btn-import">Importar backup</button>
+      <input type="file" id="file-import" accept="application/json" style="display:none;">
+    </div>
+  </section>`;
+}
+
+function renderCardsSection(t){
+  const pCaptacao = metas.captacao ? Math.min(100, t.captacao/metas.captacao*100) : 0;
+  const pR1 = metas.r1Realizado ? Math.min(100, t.r1Realizado/metas.r1Realizado*100) : 0;
+  const pConexao = metas.taxaConexao ? Math.min(100, t.taxaConexao/metas.taxaConexao*100) : 0;
+  const pComparecimento = metas.comparecimento ? Math.min(100, t.comparecimento/metas.comparecimento*100) : 0;
+
+  return `
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">Resultado do mês</h2>
+      <span class="section-note">${entradas.length} lançamento${entradas.length===1?'':'s'}</span>
+    </div>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="label">Captação</div>
+        <div class="value">${fmtMoney(t.captacao)}</div>
+        <div class="target">meta ${fmtMoney(metas.captacao)}</div>
+        <div class="bar-track"><div class="bar-fill ${progressClass(pCaptacao)}" style="width:${pCaptacao}%"></div></div>
+      </div>
+      <div class="card">
+        <div class="label">R1 realizado</div>
+        <div class="value">${t.r1Realizado}</div>
+        <div class="target">meta ${metas.r1Realizado}</div>
+        <div class="bar-track"><div class="bar-fill ${progressClass(pR1)}" style="width:${pR1}%"></div></div>
+      </div>
+      <div class="card">
+        <div class="label">Taxa de conexão</div>
+        <div class="value">${fmtPct(t.taxaConexao)}</div>
+        <div class="target">meta ${fmtPct(metas.taxaConexao)}</div>
+        <div class="bar-track"><div class="bar-fill ${progressClass(pConexao)}" style="width:${pConexao}%"></div></div>
+      </div>
+      <div class="card">
+        <div class="label">Comparecimento R1</div>
+        <div class="value">${fmtPct(t.comparecimento)}</div>
+        <div class="target">meta ${fmtPct(metas.comparecimento)}</div>
+        <div class="bar-track"><div class="bar-fill ${progressClass(pComparecimento)}" style="width:${pComparecimento}%"></div></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderFunnelSection(t){
+  const stages = [
+    { label:'Tentativas', value: t.tentativas },
+    { label:'Conectadas', value: t.conectadas },
+    { label:'R1 marcado', value: t.r1Marcado },
+    { label:'R1 realizado', value: t.r1Realizado },
+    { label:'Contas abertas', value: t.ca },
+    { label:'Contas c/ aporte', value: t.cp },
+  ];
+  const max = Math.max(1, ...stages.map(s=>s.value));
+  let rows = '';
+  stages.forEach((s, i)=>{
+    const widthPct = (s.value/max*100).toFixed(1);
+    let pctLabel = '—';
+    let pctClass = '';
+    if (i>0){
+      const prevVal = stages[i-1].value;
+      const pct = prevVal ? (s.value/prevVal*100) : 0;
+      pctLabel = fmtPct(pct);
+      pctClass = pct < 50 ? 'bad' : (pct >= 75 ? 'good' : '');
+    }
+    rows += `
+      <div class="funnel-row">
+        <div class="funnel-label">${s.label}</div>
+        <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${widthPct}%"></div></div>
+        <div class="funnel-value">${s.value}</div>
+        <div class="funnel-pct ${pctClass}">${i>0 ? 'vs. anterior ' + pctLabel : ''}</div>
+      </div>`;
+  });
+  return `
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">Funil de conversão</h2>
+      <span class="section-note">tentativa → aporte</span>
+    </div>
+    <div class="funnel">${rows}</div>
+  </section>`;
+}
+
+function renderR1Section(t){
+  const total = t.r1Ligacao + t.r1Roteamento;
+  const pLig = total ? (t.r1Ligacao/total*100) : 0;
+  const pRot = total ? (t.r1Roteamento/total*100) : 0;
+  return `
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">Origem dos R1 marcados</h2>
+      <span class="section-note">ligação própria x roteamento</span>
+    </div>
+    <div class="r1-split">
+      <div class="r1-seg-lig" style="width:${pLig}%"></div>
+      <div class="r1-seg-rot" style="width:${pRot}%"></div>
+    </div>
+    <div class="r1-legend">
+      <span><span class="dot" style="background:var(--ink-2)"></span>Ligação própria — ${t.r1Ligacao} (${fmtPct(pLig)})</span>
+      <span><span class="dot" style="background:var(--brass)"></span>Roteamento — ${t.r1Roteamento} (${fmtPct(pRot)})</span>
+    </div>
+  </section>`;
+}
+
+function renderFormSection(){
+  const e = editingDate ? entradas.find(x=>x.data===editingDate) : null;
+  const v = (field, def='') => e ? (e[field] ?? def) : def;
+  const today = new Date().toISOString().slice(0,10);
+  return `
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">Lançamento diário</h2>
+      <span class="section-note">${editingDate ? 'editando' : 'novo'}</span>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Data</label><input id="f-data" type="date" value="${v('data', today)}"></div>
+      <div class="field"><label>Tentativas</label><input id="f-tentativas" type="number" min="0" value="${v('tentativas',0)}"></div>
+      <div class="field"><label>Conectadas</label><input id="f-conectadas" type="number" min="0" value="${v('conectadas',0)}"></div>
+      <div class="field"><label>R1 lig. própria</label><input id="f-r1lig" type="number" min="0" value="${v('r1Ligacao',0)}"></div>
+      <div class="field"><label>R1 roteamento</label><input id="f-r1rot" type="number" min="0" value="${v('r1Roteamento',0)}"></div>
+      <div class="field"><label>R1 realizado</label><input id="f-r1real" type="number" min="0" value="${v('r1Realizado',0)}"></div>
+      <div class="field"><label>R2</label><input id="f-r2" type="number" min="0" value="${v('r2',0)}"></div>
+      <div class="field"><label>CA</label><input id="f-ca" type="number" min="0" value="${v('ca',0)}"></div>
+      <div class="field"><label>CP</label><input id="f-cp" type="number" min="0" value="${v('cp',0)}"></div>
+      <div class="field"><label>CP 5K+</label><input id="f-cp5k" type="number" min="0" value="${v('cp5k',0)}"></div>
+      <div class="field"><label>Captação (R$)</label><input id="f-captacao" type="number" step="0.01" min="0" value="${v('captacao',0)}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" id="btn-save-entrada">${editingDate ? 'Salvar alteração' : 'Adicionar lançamento'}</button>
+      ${editingDate ? '<button class="btn ghost" id="btn-cancel-edit">Cancelar edição</button>' : ''}
+      ${editingDate ? `<span class="edit-flag">editando dia ${formatDateBR(editingDate)} — lançar de novo a mesma data substitui o registro</span>` : '<span class="edit-flag">lançar em uma data já existente substitui o registro daquele dia</span>'}
+    </div>
+  </section>`;
+}
+
+function formatDateBR(iso){
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function renderTableSection(){
+  let rows = '';
+  if (!entradas.length){
+    rows = `<tr><td colspan="12"><div class="empty-state">Nenhum lançamento ainda. Adicione o primeiro dia acima.</div></td></tr>`;
+  } else {
+    [...entradas].reverse().forEach(e=>{
+      const conexaoPct = e.tentativas ? (e.conectadas/e.tentativas*100).toFixed(1)+'%' : '—';
+      rows += `
+        <tr data-date="${e.data}">
+          <td>${formatDateBR(e.data)}</td>
+          <td>${e.tentativas||0}</td>
+          <td>${e.conectadas||0}</td>
+          <td>${conexaoPct}</td>
+          <td>${(e.r1Ligacao||0)+(e.r1Roteamento||0)}</td>
+          <td>${e.r1Realizado||0}</td>
+          <td>${e.r2||0}</td>
+          <td>${e.ca||0}</td>
+          <td>${e.cp||0}</td>
+          <td>${e.cp5k||0}</td>
+          <td>${fmtMoney(e.captacao||0)}</td>
+          <td class="actions"><button data-del="${e.data}">excluir</button></td>
+        </tr>`;
+    });
+  }
+  return `
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">Histórico diário</h2>
+      <span class="section-note">clique na linha para editar</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th><th>Tent.</th><th>Conect.</th><th>Conexão</th><th>R1 marc.</th><th>R1 real.</th><th>R2</th><th>CA</th><th>CP</th><th>CP 5K+</th><th>Captação</th><th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </section>`;
+}
+
+function renderTrendSection(){
+  if (!entradas.length){
+    return `
+    <section>
+      <div class="section-head"><h2 class="section-title">Tendência de conexão</h2><span class="section-note">diária</span></div>
+      <div class="empty-state">Sem dados suficientes ainda.</div>
+    </section>`;
+  }
+  const bars = entradas.map(e=>{
+    const pct = e.tentativas ? (e.conectadas/e.tentativas*100) : 0;
+    return { data: e.data, pct };
+  });
+  const max = Math.max(1, ...bars.map(b=>b.pct));
+  let html = '';
+  bars.forEach(b=>{
+    const h = (b.pct/max*100).toFixed(1);
+    const isBad = b.pct < metas.taxaConexao;
+    html += `
+      <div class="trend-bar-wrap" title="${formatDateBR(b.data)} — ${b.pct.toFixed(1)}%">
+        <div class="trend-bar ${isBad?'bad':''}" style="height:${h}%"></div>
+        <div class="trend-day">${b.data.slice(8,10)}/${b.data.slice(5,7)}</div>
+      </div>`;
+  });
+  return `
+  <section>
+    <div class="section-head">
+      <h2 class="section-title">Tendência de conexão por dia</h2>
+      <span class="section-note">vermelho = abaixo da meta</span>
+    </div>
+    <div class="trend-chart">${html}</div>
+  </section>`;
+}
+
+function bindMetasEvents(){
+  document.getElementById('btn-save-metas').addEventListener('click', async ()=>{
+    metas = {
+      captacao: parseFloat(document.getElementById('m-captacao').value)||0,
+      r1Realizado: parseInt(document.getElementById('m-r1').value)||0,
+      ca: parseInt(document.getElementById('m-ca').value)||0,
+      cp: parseInt(document.getElementById('m-cp').value)||0,
+      taxaConexao: parseFloat(document.getElementById('m-conexao').value)||0,
+      comparecimento: parseFloat(document.getElementById('m-comparecimento').value)||0,
+    };
+    const ok = await safeSet('metas', JSON.stringify(metas));
+    const msg = document.getElementById('metas-msg');
+    msg.textContent = ok ? 'metas salvas' : 'erro ao salvar';
+    msg.classList.add('show');
+    setTimeout(()=>msg.classList.remove('show'), 1800);
+    render();
+  });
+}
+
+function bindFormEvents(){
+  document.getElementById('btn-save-entrada').addEventListener('click', async ()=>{
+    const data = document.getElementById('f-data').value;
+    if (!data){ alert('Selecione uma data.'); return; }
+    const entry = {
+      data,
+      tentativas: parseInt(document.getElementById('f-tentativas').value)||0,
+      conectadas: parseInt(document.getElementById('f-conectadas').value)||0,
+      r1Ligacao: parseInt(document.getElementById('f-r1lig').value)||0,
+      r1Roteamento: parseInt(document.getElementById('f-r1rot').value)||0,
+      r1Realizado: parseInt(document.getElementById('f-r1real').value)||0,
+      r2: parseInt(document.getElementById('f-r2').value)||0,
+      ca: parseInt(document.getElementById('f-ca').value)||0,
+      cp: parseInt(document.getElementById('f-cp').value)||0,
+      cp5k: parseInt(document.getElementById('f-cp5k').value)||0,
+      captacao: parseFloat(document.getElementById('f-captacao').value)||0,
+    };
+    const idx = entradas.findIndex(e=>e.data===data);
+    if (idx>=0) entradas[idx] = entry; else entradas.push(entry);
+    entradas.sort((a,b)=> a.data.localeCompare(b.data));
+    const ok = await safeSet('entradas', JSON.stringify(entradas));
+    if (!ok) alert('Não foi possível salvar. Tente novamente.');
+    editingDate = null;
+    render();
+  });
+
+  const cancelBtn = document.getElementById('btn-cancel-edit');
+  if (cancelBtn){
+    cancelBtn.addEventListener('click', ()=>{ editingDate = null; render(); });
+  }
+}
+
+function bindTableEvents(){
+  document.querySelectorAll('tbody tr[data-date]').forEach(tr=>{
+    tr.addEventListener('click', (ev)=>{
+      if (ev.target.closest('button')) return;
+      editingDate = tr.getAttribute('data-date');
+      render();
+      window.scrollTo({top: document.querySelector('.form-grid').closest('section').offsetTop - 20, behavior:'smooth'});
+    });
+  });
+  document.querySelectorAll('button[data-del]').forEach(btn=>{
+    btn.addEventListener('click', async (ev)=>{
+      ev.stopPropagation();
+      const date = btn.getAttribute('data-del');
+      if (!confirm(`Excluir o lançamento de ${formatDateBR(date)}?`)) return;
+      entradas = entradas.filter(e=>e.data!==date);
+      await safeSet('entradas', JSON.stringify(entradas));
+      if (editingDate===date) editingDate = null;
+      render();
+    });
+  });
+}
+
+function bindBackupEvents(){
+  const exportBtn = document.getElementById('btn-export');
+  if (exportBtn){
+    exportBtn.addEventListener('click', ()=>{
+      const backup = { metas, entradas, exportadoEm: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `painel-prospeccao-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+  const importBtn = document.getElementById('btn-import');
+  const fileInput = document.getElementById('file-import');
+  if (importBtn && fileInput){
+    importBtn.addEventListener('click', ()=> fileInput.click());
+    fileInput.addEventListener('change', (ev)=>{
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e)=>{
+        try{
+          const backup = JSON.parse(e.target.result);
+          if (backup.metas) metas = { ...DEFAULT_METAS, ...backup.metas };
+          if (backup.entradas) entradas = backup.entradas;
+          await safeSet('metas', JSON.stringify(metas));
+          await safeSet('entradas', JSON.stringify(entradas));
+          alert('Backup importado com sucesso.');
+          render();
+        }catch(err){
+          alert('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+}
+
+const originalRender = render;
+render = function(){
+  originalRender();
+  bindBackupEvents();
+};
+
+loadAll();
+</script>
+</body>
+</html>
